@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SortLab C++ — Sorting Algorithm Visualizer</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-left">
+            <div class="brand">
+                <svg class="brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="3" y="13" width="3.5" height="8" rx="1" fill="currentColor" opacity="0.55"/>
+                    <rect x="8.25" y="8" width="3.5" height="13" rx="1" fill="currentColor" opacity="0.8"/>
+                    <rect x="13.5" y="10" width="3.5" height="11" rx="1" fill="#22d3ee"/>
+                    <rect x="18.75" y="3" width="3.5" height="18" rx="1" fill="#f97316"/>
+                </svg>
+                <span class="brand-title">SortLab</span>
+                <span class="brand-tag">C++17</span>
+            </div>
+            <div class="backend-pill" id="backendStatus" title="Native C++ sorting backend status">
+                <span class="status-dot"></span>
+                <span class="status-label">Connecting…</span>
+            </div>
+        </div>
+
+        <nav class="nav-tabs" role="tablist" aria-label="Workspace views">
+            <button class="nav-tab active" role="tab" aria-selected="true" data-view="visualize">
+                Visualize
+            </button>
+            <button class="nav-tab" role="tab" aria-selected="false" data-view="compare">
+                Compare &amp; Benchmark
+            </button>
+            <button class="nav-tab" role="tab" aria-selected="false" data-view="tests">
+                Test Suite
+            </button>
+        </nav>
+
+        <div class="topbar-right">
+            <button class="icon-btn" id="soundToggle" title="Toggle Audio (M)" aria-pressed="false">
+                <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                </svg>
+                <span class="btn-label">Sound</span>
+            </button>
+            <button class="icon-btn" id="themeToggle" title="Toggle Dark/Light Theme">
+                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+            <button class="icon-btn" id="shortcutsBtn" title="Keyboard Shortcuts (?)">
+                <span class="mono-k">?</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="toast-banner hidden" id="errorBanner" role="alert"></div>
+
+    <main class="workspace">
+        <!-- ===================== VIEW 1: VISUALIZE ===================== -->
+        <section class="view active" id="view-visualize">
+            <aside class="sidebar">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Algorithms</h2>
+                        <span class="hint">Keys 1–0</span>
+                    </div>
+                    <div class="algo-list" id="algoList"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Input Data</h2>
+                        <button class="text-btn" id="shuffleBtn" title="Generate new array (N)">Shuffle</button>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Array Size</span>
+                            <span class="mono-value" id="sizeReadout">48</span>
+                        </div>
+                        <input type="range" id="sizeSlider" min="5" max="200" value="48">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-label"><span>Distribution</span></div>
+                        <div class="preset-grid" id="presetGrid">
+                            <button class="preset-btn active" data-preset="random">Random</button>
+                            <button class="preset-btn" data-preset="nearly">Nearly Sorted</button>
+                            <button class="preset-btn" data-preset="reversed">Reversed</button>
+                            <button class="preset-btn" data-preset="few">Few Unique</button>
+                            <button class="preset-btn" data-preset="mountain">Mountain</button>
+                        </div>
+                    </div>
+
+                    <div class="control-row">
+                        <label class="field">
+                            <span>Min</span>
+                            <input type="number" id="minValInput" value="5" min="-10000" max="10000">
+                        </label>
+                        <label class="field">
+                            <span>Max</span>
+                            <input type="number" id="maxValInput" value="180" min="-10000" max="10000">
+                        </label>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Custom Array</span>
+                            <span class="hint">Supports negatives</span>
+                        </div>
+                        <div class="custom-input-row">
+                            <input type="text" id="customArrayInput" placeholder="e.g. 42, -5, 17, 0, 17, 3">
+                            <button class="btn secondary sm" id="applyCustomBtn">Apply</button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="stage-column">
+                <div class="panel algo-header-card">
+                    <div class="algo-title-row">
+                        <div>
+                            <div class="title-line">
+                                <h1 id="algoTitle">Quick Sort</h1>
+                                <span class="badge neutral" id="algoCategory">Divide &amp; Conquer</span>
+                                <span class="badge success hidden" id="verifiedBadge">✓ Verified</span>
+                                <span class="badge warn hidden" id="truncatedBadge">Trace Capped</span>
+                            </div>
+                            <p class="algo-desc" id="algoDescription">Loading algorithm metadata from C++ backend…</p>
+                        </div>
+                        <button class="btn primary" id="runAgainBtn" title="Re-run current algorithm through C++ backend">
+                            Run in C++
+                        </button>
+                    </div>
+
+                    <div class="complexity-strip">
+                        <div class="chip"><span>Best</span><strong id="metaBest">—</strong></div>
+                        <div class="chip"><span>Average</span><strong id="metaAvg">—</strong></div>
+                        <div class="chip"><span>Worst</span><strong id="metaWorst">—</strong></div>
+                        <div class="chip"><span>Space</span><strong id="metaSpace">—</strong></div>
+                        <div class="chip"><span>Stable</span><strong id="metaStable">—</strong></div>
+                    </div>
+                </div>
+
+                <div class="metrics-row">
+                    <div class="metric-card">
+                        <span class="metric-label">Comparisons</span>
+                        <div class="metric-val" id="statComparisons">0</div>
+                        <span class="metric-sub" id="statComparisonsTotal">of 0</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Swaps</span>
+                        <div class="metric-val" id="statSwaps">0</div>
+                        <span class="metric-sub" id="statSwapsTotal">of 0</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Array Writes</span>
+                        <div class="metric-val" id="statWrites">0</div>
+                        <span class="metric-sub" id="statWritesTotal">of 0</span>
+                    </div>
+                    <div class="metric-card accent">
+                        <span class="metric-label">Native C++ Time</span>
+                        <div class="metric-val" id="statNativeTime">—</div>
+                        <span class="metric-sub">headless sort</span>
+                    </div>
+                </div>
+
+                <div class="panel canvas-card">
+                    <div class="canvas-topbar">
+                        <div class="legend">
+                            <span class="legend-item"><i class="dot default"></i>Unsorted</span>
+                            <span class="legend-item"><i class="dot compare"></i>Compare</span>
+                            <span class="legend-item"><i class="dot swap"></i>Swap</span>
+                            <span class="legend-item"><i class="dot write"></i>Write</span>
+                            <span class="legend-item"><i class="dot sorted"></i>Sorted</span>
+                        </div>
+                        <div class="op-pill" id="opStatusPill">Ready</div>
+                    </div>
+
+                    <div class="canvas-wrap">
+                        <canvas id="vizCanvas"></canvas>
+                    </div>
+
+                    <div class="playback-deck">
+                        <div class="playback-buttons">
+                            <button class="btn primary icon-text" id="playPauseBtn" title="Play / Pause (Space)">
+                                <span id="playPauseIcon">▶</span>
+                                <span id="playPauseLabel">Play</span>
+                            </button>
+                            <button class="btn secondary icon-only" id="stepBackBtn" title="Step Backward (←)">◀</button>
+                            <button class="btn secondary icon-only" id="stepFwdBtn" title="Step Forward (→)">▶|</button>
+                            <button class="btn secondary icon-only" id="restartBtn" title="Restart Playback (R)">↺</button>
+                            <button class="btn secondary icon-only" id="skipEndBtn" title="Jump to End">⏭</button>
+                        </div>
+
+                        <div class="scrubber-group">
+                            <input type="range" id="stepScrubber" min="0" max="0" value="0" aria-label="Timeline scrubber">
+                            <span class="mono-value step-readout" id="stepReadout">0 / 0</span>
+                        </div>
+
+                        <div class="speed-group">
+                            <span class="speed-label">Speed</span>
+                            <input type="range" id="speedSlider" min="0" max="100" value="58" aria-label="Playback speed">
+                            <span class="mono-value speed-readout" id="speedReadout">60 /s</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== VIEW 2: COMPARE & BENCHMARK ===================== -->
+        <section class="view" id="view-compare">
+            <div class="panel compare-toolbar">
+                <div class="compare-toolbar-left">
+                    <h2>Side-by-Side Race &amp; C++ Benchmark</h2>
+                    <p class="muted">Compare algorithms on the exact same <strong id="compareSizeLabel">48</strong>-element dataset through the C++ backend.</p>
+                </div>
+                <div class="compare-toolbar-actions">
+                    <button class="btn secondary" id="compareShuffleBtn">Shuffle Dataset</button>
+                    <button class="btn primary" id="runBenchmarkBtn">Benchmark All 10</button>
+                </div>
+            </div>
+
+            <div class="panel race-panel">
+                <div class="race-controls">
+                    <div class="race-pickers">
+                        <label class="inline-select">
+                            <span>Algorithm A</span>
+                            <select id="raceSelectA"></select>
+                        </label>
+                        <span class="vs-badge">VS</span>
+                        <label class="inline-select">
+                            <span>Algorithm B</span>
+                            <select id="raceSelectB"></select>
+                        </label>
+                    </div>
+                    <div class="race-buttons">
+                        <button class="btn primary" id="raceStartBtn">Run Race</button>
+                        <button class="btn secondary" id="racePlayPauseBtn" disabled>Pause</button>
+                        <button class="btn secondary" id="raceRestartBtn" disabled>Restart</button>
+                        <div class="speed-group compact">
+                            <span class="speed-label">Speed</span>
+                            <input type="range" id="raceSpeedSlider" min="0" max="100" value="62">
+                            <span class="mono-value speed-readout" id="raceSpeedReadout">90 /s</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="race-grid">
+                    <div class="race-card">
+                        <div class="race-card-header">
+                            <div class="title-line">
+                                <h3 id="raceTitleA">Quick Sort</h3>
+                                <span class="badge neutral" id="raceStateA">Ready</span>
+                            </div>
+                            <span class="mono-value" id="raceTimeA">—</span>
+                        </div>
+                        <div class="race-canvas-wrap">
+                            <canvas id="raceCanvasA"></canvas>
+                        </div>
+                        <div class="race-card-footer">
+                            <span>Cmp: <strong class="mono-value" id="raceCmpA">0</strong></span>
+                            <span>Swp: <strong class="mono-value" id="raceSwpA">0</strong></span>
+                            <span>Step: <strong class="mono-value" id="raceStepA">0 / 0</strong></span>
+                        </div>
+                        <div class="progress-track"><div class="progress-fill" id="raceProgressA"></div></div>
+                    </div>
+
+                    <div class="race-card">
+                        <div class="race-card-header">
+                            <div class="title-line">
+                                <h3 id="raceTitleB">Insertion Sort</h3>
+                                <span class="badge neutral" id="raceStateB">Ready</span>
+                            </div>
+                            <span class="mono-value" id="raceTimeB">—</span>
+                        </div>
+                        <div class="race-canvas-wrap">
+                            <canvas id="raceCanvasB"></canvas>
+                        </div>
+                        <div class="race-card-footer">
+                            <span>Cmp: <strong class="mono-value" id="raceCmpB">0</strong></span>
+                            <span>Swp: <strong class="mono-value" id="raceSwpB">0</strong></span>
+                            <span>Step: <strong class="mono-value" id="raceStepB">0 / 0</strong></span>
+                        </div>
+                        <div class="progress-track"><div class="progress-fill" id="raceProgressB"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel benchmark-panel">
+                <div class="panel-header wrap">
+                    <div>
+                        <h2>All-Algorithm Benchmark Results</h2>
+                        <span class="hint" id="benchmarkSubtitle">Click "Benchmark All 10" to run all C++ sorting implementations on the active array.</span>
+                    </div>
+                    <div class="metric-switch" id="benchMetricSwitch">
+                        <button class="pill-btn active" data-metric="nativeTimeUs">C++ Time (µs)</button>
+                        <button class="pill-btn" data-metric="comparisons">Comparisons</button>
+                        <button class="pill-btn" data-metric="swaps">Swaps</button>
+                        <button class="pill-btn" data-metric="writes">Writes</button>
+                    </div>
+                </div>
+
+                <div class="bench-chart" id="benchChart">
+                    <div class="empty-state">No benchmark run yet.</div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table" id="benchTable">
+                        <thead>
+                            <tr>
+                                <th>Algorithm</th>
+                                <th>Avg Complexity</th>
+                                <th class="num">Native C++ Time</th>
+                                <th class="num">Comparisons</th>
+                                <th class="num">Swaps</th>
+                                <th class="num">Writes</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="benchTableBody">
+                            <tr><td colspan="7" class="empty-cell">Run benchmark to compare all 10 algorithms.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== VIEW 3: TEST SUITE ===================== -->
+        <section class="view" id="view-tests">
+            <div class="panel test-header-panel">
+                <div>
+                    <h2>C++ Correctness Test Suite</h2>
+                    <p class="muted">
+                        Executes all 10 compiled C++ algorithms on the server against <code>std::sort</code> across edge cases
+                        (empty, single, duplicates &amp; negatives, sorted, reverse, equal, 100 seeded random) plus an optional custom array.
+                    </p>
+                </div>
+                <div class="test-run-controls">
+                    <input type="text" id="testCustomInput" placeholder="Optional extra test case: e.g. 9, -4, 0, 9, 2">
+                    <button class="btn primary" id="runTestsBtn">Run C++ Test Suite</button>
+                </div>
+            </div>
+
+            <div class="test-summary hidden" id="testSummaryBanner">
+                <div class="test-summary-left">
+                    <span class="summary-badge" id="testSummaryBadge">PASS</span>
+                    <div>
+                        <strong id="testSummaryTitle">70 / 70 checks passed</strong>
+                        <span class="muted" id="testSummarySub">All 10 C++ algorithms matched std::sort</span>
+                    </div>
+                </div>
+                <div class="mono-value" id="testSummaryTime">0.00 µs total</div>
+            </div>
+
+            <div class="panel">
+                <div class="table-wrap">
+                    <table class="data-table test-matrix" id="testMatrixTable">
+                        <thead id="testMatrixHead">
+                            <tr><th>Algorithm</th><th>Results</th></tr>
+                        </thead>
+                        <tbody id="testMatrixBody">
+                            <tr><td colspan="2" class="empty-cell">Click "Run C++ Test Suite" to execute server-side verification.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div class="modal-backdrop hidden" id="shortcutsModal" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+        <div class="modal-card">
+            <div class="panel-header">
+                <h2 id="shortcutsTitle">Keyboard Shortcuts</h2>
+                <button class="text-btn" id="closeShortcutsBtn">Close</button>
+            </div>
+            <div class="shortcuts-grid">
+                <div class="shortcut-row"><kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd><span>Select sorting algorithm</span></div>
+                <div class="shortcut-row"><kbd>Space</kbd><span>Play / Pause visualization</span></div>
+                <div class="shortcut-row"><kbd>←</kbd> / <kbd>→</kbd><span>Step backward / forward</span></div>
+                <div class="shortcut-row"><kbd>R</kbd><span>Restart current visualization</span></div>
+                <div class="shortcut-row"><kbd>N</kbd><span>Generate new shuffled array</span></div>
+                <div class="shortcut-row"><kbd>M</kbd><span>Toggle synthesized audio</span></div>
+                <div class="shortcut-row"><kbd>+</kbd> / <kbd>-</kbd><span>Increase / decrease speed</span></div>
+                <div class="shortcut-row"><kbd>Esc</kbd><span>Close dialog</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Compiled binaries & build artifacts
+mainsort
+web_server
+tests/sorting_tests
+*.o
+*.d

@@ -1,6 +1,6 @@
 # Visualized Sorting Algorithms in C++
 
-An interactive SFML application that turns common sorting algorithms into a live, measurable animation. Choose an algorithm, tune the data set, and watch comparisons and swaps happen in real time.
+An interactive sorting visualizer with both a **native SFML desktop app** and a **C++17-backed Web UI (`SortLab`)** that turns 10 common sorting algorithms into a live, measurable animation. Choose an algorithm, tune or enter custom data sets, compare algorithms side-by-side, and run correctness tests directly through the C++ implementations.
 
 ## Included algorithms
 
@@ -19,9 +19,9 @@ The visualizer highlights compared and swapped bars, reports elapsed time and op
 
 ## Requirements
 
-- A C++17 compiler
-- SFML 2 or SFML 3 development libraries: Graphics, Audio, Window, and System
-- A desktop environment capable of opening an SFML window
+- A C++17 compiler (`g++` / `clang++`)
+- **For the Web UI (`web_server`)**: No extra libraries required (uses POSIX sockets + `<thread>`, no SFML or display server needed)
+- **For the Desktop SFML App (`mainsort`)**: SFML 2 or SFML 3 development libraries (`Graphics`, `Audio`, `Window`, `System`) and a desktop environment capable of opening an SFML window
 
 On Debian or Ubuntu, install the usual development package with:
 
@@ -31,6 +31,29 @@ sudo apt install g++ libsfml-dev
 
 ## Build and run
 
+### Web UI (C++ backend + browser frontend)
+
+From the project directory:
+
+```bash
+make run-web
+```
+
+Or build and run with custom options:
+
+```bash
+make web
+./web_server --host 127.0.0.1 --port 8080
+```
+
+Then open **http://127.0.0.1:8080** in your browser. The web interface includes:
+
+- **Visualize**: Interactive playback (Play/Pause, step forward/backward, timeline scrubbing, speed control), dataset presets, custom array input (including negatives), synthesized Web Audio tones, and real native C++ execution times.
+- **Compare & Benchmark**: Synchronized side-by-side algorithm race on the exact same dataset, plus a one-click benchmark chart and table across all 10 algorithms.
+- **Test Suite**: Server-side correctness checks verifying all 10 C++ algorithms against `std::sort`.
+
+### Desktop SFML App
+
 From the project directory:
 
 ```bash
@@ -38,7 +61,7 @@ make
 ./mainsort
 ```
 
-The executable opens the algorithm selection screen. The default build uses strict warnings (`-Wall -Wextra -pedantic`) and C++17.
+The executable opens the SFML algorithm selection screen. All targets build with strict warnings (`-Wall -Wextra -pedantic`) and C++17.
 
 To run the non-graphical correctness checks for every algorithm:
 
@@ -85,19 +108,27 @@ The optional visualizer keeps the algorithms independently testable. When presen
 
 The application generates a shuffled array, copies it as the restart state, dispatches the selected algorithm, and then waits for a restart, randomize, or back request.
 
-More detail is available in [docs/usage.md](docs/usage.md) and [docs/architecture.md](docs/architecture.md).
+More detail is available in [docs/usage.md](docs/usage.md), [docs/architecture.md](docs/architecture.md), and [CHANGELOG.md](CHANGELOG.md).
 
 ## Project layout
 
 ```text
 .
-├── mainsort.cpp                 # Application entry point and menu dispatch
+├── mainsort.cpp                 # SFML desktop entry point and menu dispatch
 ├── Sorting.h                    # Shared sorting API
-├── *_sort.cpp                   # Sorting implementations
+├── *_sort.cpp                   # 10 C++ sorting implementations
 ├── Visualizer/                  # SFML rendering, input, audio, and statistics
+├── web/                         # Native C++17 HTTP server, trace recorder, and web UI
+│   ├── server.cpp               # POSIX-socket HTTP/1.1 + REST API backend
+│   ├── trace_visualizer.h       # Headless delta-compressed Sorting::Visualizer
+│   ├── json_util.h              # Minimal JSON parser and string escaper
+│   ├── index.html               # Web UI markup
+│   ├── styles.css               # Dark/light responsive styling
+│   └── app.js                   # Canvas visualizer, race mode, benchmark & test UI
 ├── tests/sorting_tests.cpp      # Deterministic correctness checks
 ├── docs/                        # Usage and architecture documentation
-└── Makefile                     # Build, test, and clean commands
+├── CHANGELOG.md                 # Release history
+└── Makefile                     # Build (desktop + web), test, and clean commands
 ```
 
 ## License

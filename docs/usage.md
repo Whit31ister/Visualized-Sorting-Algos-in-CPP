@@ -1,6 +1,26 @@
 # Usage Guide
 
-## Start the visualizer
+## Web UI (recommended for testing & benchmarking)
+
+Build and launch the native C++17 web server:
+
+```bash
+make run-web
+```
+
+Optional flags:
+
+```bash
+./web_server --host 127.0.0.1 --port 8080 --web-dir ./web
+```
+
+Open **http://127.0.0.1:8080** in your browser. The web app provides three views:
+
+1. **Visualize**: Pick any of the 10 algorithms (`1`–`9`, `0`), choose a preset (`Random`, `Nearly Sorted`, `Reversed`, `Few Unique`, `Mountain`) or enter a custom comma-separated array (including negative values), and control playback with Play/Pause (`Space`), step backward/forward (`←`/`→`), restart (`R`), shuffle (`N`), timeline scrubbing, speed control (`+`/`-`), and Web Audio sound (`M`).
+2. **Compare & Benchmark**: Race any two algorithms side-by-side on the exact same dataset, or click **Benchmark All 10** to compare native C++ execution time (µs), comparisons, swaps, and writes across every algorithm.
+3. **Test Suite**: Run all 10 C++ sorting implementations against `std::sort` across standard edge cases and an optional custom array directly from the browser.
+
+## Start the SFML desktop visualizer
 
 Install a C++17 compiler and SFML development libraries, then run:
 

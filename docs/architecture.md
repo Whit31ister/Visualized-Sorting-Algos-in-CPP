@@ -36,6 +36,19 @@ The `Visualizer` class is split by concern:
 
 This keeps the sorting files focused on array transformations while the UI owns rendering and interaction.
 
+## Web backend & headless trace mode
+
+The web interface reuses the exact same `*_sort.cpp` files without modifying them or linking SFML:
+
+- When compiled with `-DSORTING_NO_SFML` (`make web`), `Visualizer/visualizer.h` includes `web/trace_visualizer.h`, providing a headless `Sorting::Visualizer` implementation with the same `compare`, `swap`, `update`, `finish`, and `shouldStop` methods.
+- `TraceVisualizer` records delta-compressed trace steps (`[op, a, b, idx1, val1, ...]`, where `op` is `0 = compare`, `1 = swap`, `2 = write`) and exact operation counters. Passing `maxRecordedSteps = 0` turns it into a zero-allocation counter for benchmarking.
+- `web/server.cpp` is a multithreaded C++17 POSIX-socket HTTP/1.1 server that serves static assets from `web/` and exposes four JSON endpoints:
+  - `GET /api/algorithms` (and `/api/health`) — Algorithm catalog and metadata.
+  - `POST /api/sort` — Measures pure headless C++ runtime (`viz = nullptr`), records the visual step trace, and verifies output against `std::sort`.
+  - `POST /api/benchmark` — Runs all 10 (or requested) algorithms on the same array and returns timings, operation counts, and verification status.
+  - `POST /api/test` — Executes the deterministic edge-case test suite (plus an optional custom array) across all 10 algorithms on the server.
+- `web/app.js` precomputes state checkpoints every 128 steps so forward/backward single-stepping and arbitrary timeline scrubbing remain instantaneous even on large traces.
+
 ## Algorithm characteristics
 
 | Algorithm | Typical time | Extra space | Notes |

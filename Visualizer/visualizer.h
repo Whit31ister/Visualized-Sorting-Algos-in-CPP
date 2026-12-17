@@ -1,5 +1,9 @@
 #pragma once
 
+#ifdef SORTING_NO_SFML
+#include "../web/trace_visualizer.h"
+#else
+
 #include <SFML/Audio.hpp>
 #include <SFML/Graphics.hpp>
 #include <chrono>
@@ -80,6 +84,7 @@ namespace Sorting
         bool swapped = false;
         bool finished = false;
         bool paused = false;
+        bool save = false; 
         bool restartRequested = false;
         bool randomizeRequested = false;
         bool backRequested = false;
@@ -95,3 +100,4 @@ namespace Sorting
         static constexpr float topPanelHeight = 72.0F;
     };
 }
+#endif
